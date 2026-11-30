@@ -1,0 +1,4 @@
+# Vite fingerprints everything in /assets/, so browsers can keep it for good instead of
+# revalidating the fonts, styles and scripts on every visit.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
