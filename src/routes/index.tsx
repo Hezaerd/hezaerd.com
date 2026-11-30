@@ -157,6 +157,9 @@ function Home() {
         block.style.opacity = String(opacity);
         block.style.translate = motion.matches ? "" : `0 ${-offset * 32}px`;
         block.style.pointerEvents = opacity > 0 ? "auto" : "none";
+        // Safari on iOS can still paint an opacity-0 scene as a faint ghost. Clipping it away stops the
+        // paint but, unlike visibility, keeps it focusable and in the accessibility tree.
+        block.style.clipPath = opacity > 0 ? "" : "inset(50%)";
       });
       const active = scenes[Math.round(progress)].id;
       links.forEach((link) => link.setAttribute("aria-current", String(link.dataset.sectionLink === active)));
@@ -263,7 +266,14 @@ function Home() {
             className={`pointer-events-none absolute inset-0 mx-auto flex max-w-6xl flex-col px-5 sm:px-8 ${position}`}
           >
             <div className={width}>
-              <div data-flock-scene={id} style={{ opacity: i === 0 ? 1 : 0, pointerEvents: i === 0 ? "auto" : "none" }}>
+              <div
+                data-flock-scene={id}
+                style={{
+                  opacity: i === 0 ? 1 : 0,
+                  pointerEvents: i === 0 ? "auto" : "none",
+                  clipPath: i === 0 ? undefined : "inset(50%)",
+                }}
+              >
                 {content}
               </div>
             </div>
