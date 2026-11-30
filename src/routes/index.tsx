@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { site } from "@/data/site";
-import { mountFlock, smoothstep, type FlockScene } from "@/scripts/flock";
+import { smoothstep } from "@/scripts/ease";
+import type { FlockScene } from "@/scripts/flock";
 import { globe, glyph, tiles } from "@/scripts/formations";
 import { seo } from "@/seo";
 
@@ -205,15 +206,26 @@ function Home() {
     );
     update();
 
-    mountFlock(canvas.current!, {
-      scenes,
-      progress: () => progress,
-      signal,
-      shape: "streak",
-      cell: 1,
-      size: 1.5,
-      clear: blocks.map((block, i) => (scenes[i].dim ? block.parentElement : null)),
-    }).then((ok) => ok && requestAnimationFrame(() => !signal.aborted && setLit(true)));
+    // The flock and its WebGPU runtime are most of the page's JavaScript, so they load after the page is
+    // interactive, and not at all where there is no WebGPU: the black backdrop is the fallback.
+    if ("gpu" in navigator) {
+      import("@/scripts/flock")
+        .then(({ mountFlock }) =>
+          signal.aborted
+            ? false
+            : mountFlock(canvas.current!, {
+                scenes,
+                progress: () => progress,
+                signal,
+                shape: "streak",
+                cell: 1,
+                size: 1.5,
+                clear: blocks.map((block, i) => (scenes[i].dim ? block.parentElement : null)),
+              }),
+        )
+        .then((ok) => ok && requestAnimationFrame(() => !signal.aborted && setLit(true)))
+        .catch(() => {});
+    }
     return () => {
       abort.abort();
       cancelAnimationFrame(raf);

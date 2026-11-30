@@ -1,5 +1,6 @@
 import { clock, compute, draw, effect, frame, frameLoop, init, storage, surface, target } from "vgpu";
 
+import { smoothstep } from "@/scripts/ease";
 import { assignPoints, type Formation } from "@/scripts/formations";
 import drawShader from "@/shaders/flock-draw.ts?wgsl";
 import grainShader from "@/shaders/flock-grain.ts?wgsl";
@@ -61,11 +62,6 @@ const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
 const mix = (a: number, b: number, blend: number) => a + (b - a) * blend;
 const shareClosed = (sharePerSixtieth: number, seconds: number) => 1 - Math.pow(1 - sharePerSixtieth, seconds * 60);
 const clampPitch = (pitch: number) => Math.max(-1.2, Math.min(1.2, pitch));
-
-export function smoothstep(low: number, high: number, value: number): number {
-  const x = Math.max(0, Math.min(1, (value - low) / (high - low)));
-  return x * x * (3 - 2 * x);
-}
 
 /**
  * Each bird's point on the sheet: spread fairly evenly inside a ragged,
