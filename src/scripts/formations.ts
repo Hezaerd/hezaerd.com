@@ -84,6 +84,55 @@ export function glyph(text: string): Formation {
   };
 }
 
+/** A `cols` by `rows` grid of rounded tiles, like icons on a home screen, drawn mostly by their outlines. */
+export function tiles(cols: number, rows: number): Formation {
+  const gap = 0.18;
+  const side = Math.min((2 - gap * (cols - 1)) / cols, (2 - gap * (rows - 1)) / rows);
+  const corner = side * 0.24;
+  const straight = side - 2 * corner;
+  const perimeter = 4 * straight + circle * corner;
+  const left = -(cols * side + (cols - 1) * gap) / 2;
+  const top = -(rows * side + (rows - 1) * gap) / 2;
+
+  // A point on the outline of a tile centred on 0, `along` in 0..perimeter.
+  const outline = (along: number): [number, number] => {
+    const half = straight / 2;
+    const edge = straight + (circle * corner) / 4;
+    const turn = Math.floor(along / edge) % 4;
+    const rest = along - turn * edge;
+    let x: number;
+    let y: number;
+    if (rest < straight) {
+      x = rest - half;
+      y = -half - corner;
+    } else {
+      const angle = -Math.PI / 2 + (rest - straight) / corner;
+      x = half + corner * Math.cos(angle);
+      y = -half + corner * Math.sin(angle);
+    }
+    for (let i = 0; i < turn; i++) [x, y] = [-y, x];
+    return [x, y];
+  };
+
+  return (count) => {
+    const points = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      const tile = i % (cols * rows);
+      const cx = left + (tile % cols) * (side + gap) + side / 2;
+      const cy = top + Math.floor(tile / cols) * (side + gap) + side / 2;
+      let [x, y] = outline(Math.random() * perimeter);
+      if (Math.random() < 0.3) {
+        const fill = Math.sqrt(Math.random());
+        x *= fill;
+        y *= fill;
+      }
+      const jitter = 0.012;
+      points.set([cx + x + (Math.random() - 0.5) * jitter, cy + y + (Math.random() - 0.5) * jitter, 0], i * 4);
+    }
+    return points;
+  };
+}
+
 /**
  * Gives birds 0..n-1 the n points, pairing near with near so morphs stream
  * rather than criss-cross. Birds past n get hidden points (w = 2).

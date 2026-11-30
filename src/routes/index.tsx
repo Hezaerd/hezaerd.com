@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { site } from "@/data/site";
 import { mountFlock, smoothstep, type FlockScene } from "@/scripts/flock";
-import { globe, glyph } from "@/scripts/formations";
+import { globe, glyph, tiles } from "@/scripts/formations";
 import { seo } from "@/seo";
 
 export const Route = createFileRoute("/")({
@@ -69,6 +69,37 @@ const scenes: [HomeScene, ...HomeScene[]] = [
             </div>
           ))}
         </dl>
+      </>
+    ),
+  },
+  {
+    id: "apps",
+    label: "Apps",
+    form: tiles(2, 2),
+    centre: { wide: [0.73, 0.47], narrow: [0.5, 0.27] },
+    scale: 0.5,
+    turn: (time) => [0.12 * Math.sin(time * 0.17), 0.05 * Math.sin(time * 0.11)],
+    position: sidePosition,
+    width: sideWidth,
+    content: (
+      <>
+        <h2 className={sectionHeading}>Apps</h2>
+        <p className="mt-4 text-base leading-snug text-muted sm:text-lg">{site.apps.intro}</p>
+        <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+          {site.apps.items.map(({ name, detail, href }) => (
+            <div key={name} className="contents">
+              <dt>
+                <a className="link text-foreground" href={href}>
+                  {name}
+                </a>
+              </dt>
+              <dd className="text-muted">{detail}</dd>
+            </div>
+          ))}
+        </dl>
+        <a className="link mt-6 inline-block text-sm text-muted" href={site.apps.docs}>
+          {new URL(site.apps.docs).host}
+        </a>
       </>
     ),
   },

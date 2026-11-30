@@ -14,6 +14,16 @@ export const site = {
     { label: "Engines", items: ["Unity", "Unreal Engine", "Roblox Studio"] },
     { label: "Tools", items: ["Git", "Perforce", "Jira", "Trello", "Linear"] },
   ],
+  apps: {
+    intro: "Small Windows tools and web apps, built in the open.",
+    docs: "https://apps.hezaerd.com",
+    items: [
+      { name: "Aperture", detail: "Screenshots, recording and text capture for Windows", href: "https://apps.hezaerd.com/aperture/introduction/" },
+      { name: "Tide", detail: "A tray volume mixer, one slider per app", href: "https://apps.hezaerd.com/tide/introduction/" },
+      { name: "Cozycal", detail: "A cozy, local-first study agenda", href: "https://apps.hezaerd.com/cozycal/introduction/" },
+      { name: "Colibri", detail: "A shared chore planner", href: "https://apps.hezaerd.com/colibri/introduction/" },
+    ],
+  },
   links: [
     { label: "GitHub", href: "https://github.com/hezaerd" },
     { label: "Discord", href: "https://discord.com/users/225942632050720768" },
