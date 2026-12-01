@@ -7,16 +7,22 @@ export function seo({
   title = site.title,
   description = site.description,
   path,
+  index = true,
 }: {
   title?: string;
   description?: string;
   path: string;
+  /** False keeps the page out of search results, and gives it no canonical URL. */
+  index?: boolean;
 }) {
   const url = new URL(path, site.url).href;
   return {
     meta: [
       { title },
       { name: "description", content: description },
+      { name: "author", content: site.name },
+      ...(index ? [] : [{ name: "robots", content: "noindex" }]),
+      { property: "og:locale", content: "en_US" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: site.name },
       { property: "og:title", content: title },
@@ -33,6 +39,6 @@ export function seo({
       { name: "twitter:image", content: image },
       { name: "twitter:image:alt", content: imageAlt },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: index ? [{ rel: "canonical", href: url }] : [],
   };
 }

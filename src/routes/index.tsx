@@ -5,10 +5,14 @@ import { site } from "@/data/site";
 import { smoothstep } from "@/scripts/ease";
 import type { FlockScene } from "@/scripts/flock";
 import { globe, glyph, tiles } from "@/scripts/formations";
+import { profileJsonLd } from "@/data/structured";
 import { seo } from "@/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => seo({ path: "/" }),
+  head: () => ({
+    ...seo({ path: "/" }),
+    scripts: [{ type: "application/ld+json", children: profileJsonLd() }],
+  }),
   component: Home,
 });
 
